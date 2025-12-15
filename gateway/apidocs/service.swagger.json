@@ -1,7 +1,8 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "Service API",
+    "title": "Demo Service API",
+    "description": "Simple demo service that logs requests to rotating log files",
     "version": "1.0"
   },
   "tags": [
@@ -17,16 +18,16 @@
     "application/json"
   ],
   "paths": {
-    "/v1/admin/namespace/{namespace}/progress": {
+    "/v1/echo": {
       "post": {
-        "summary": "Update Guild progression",
-        "description": "Update Guild progression if not existed yet will create a new one",
-        "operationId": "Service_CreateOrUpdateGuildProgress",
+        "summary": "Echo message",
+        "description": "Echoes the message back and logs it to the rotating log file",
+        "operationId": "Service_Echo",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/serviceCreateOrUpdateGuildProgressResponse"
+              "$ref": "#/definitions/serviceEchoResponse"
             }
           },
           "default": {
@@ -37,84 +38,22 @@
           }
         },
         "parameters": [
-          {
-            "name": "namespace",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
           {
             "name": "body",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/ServiceCreateOrUpdateGuildProgressBody"
+              "$ref": "#/definitions/serviceEchoRequest"
             }
           }
         ],
         "tags": [
           "Service"
-        ],
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/admin/namespace/{namespace}/progress/{guildId}": {
-      "get": {
-        "summary": "Get guild progression",
-        "description": "Get guild progression",
-        "operationId": "Service_GetGuildProgress",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/serviceGetGuildProgressResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "namespace",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "guildId",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "tags": [
-          "Service"
-        ],
-        "security": [
-          {
-            "Bearer": []
-          }
         ]
       }
     }
   },
   "definitions": {
-    "ServiceCreateOrUpdateGuildProgressBody": {
-      "type": "object",
-      "properties": {
-        "guildProgress": {
-          "$ref": "#/definitions/serviceGuildProgress"
-        }
-      }
-    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -143,46 +82,44 @@
         }
       }
     },
-    "serviceCreateOrUpdateGuildProgressResponse": {
+    "serviceEchoRequest": {
       "type": "object",
       "properties": {
-        "guildProgress": {
-          "$ref": "#/definitions/serviceGuildProgress"
-        }
-      }
-    },
-    "serviceGetGuildProgressResponse": {
-      "type": "object",
-      "properties": {
-        "guildProgress": {
-          "$ref": "#/definitions/serviceGuildProgress"
-        }
-      }
-    },
-    "serviceGuildProgress": {
-      "type": "object",
-      "properties": {
-        "guildId": {
-          "type": "string"
+        "message": {
+          "type": "string",
+          "title": "The message to echo back"
         },
-        "namespace": {
-          "type": "string"
+        "level": {
+          "type": "string",
+          "title": "Optional: log level (debug, info, warn, error)"
         },
-        "objectives": {
+        "metadata": {
           "type": "object",
           "additionalProperties": {
-            "type": "integer",
-            "format": "int32"
-          }
+            "type": "string"
+          },
+          "title": "Optional: metadata to include in the log"
         }
-      }
-    }
-  },
-  "securityDefinitions": {
-    "Bearer": {
-      "type": "apiKey",
-      "name": "Authorization",
-      "in": "header"
+      },
+      "title": "EchoRequest contains the message to echo"
+    },
+    "serviceEchoResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "title": "The echoed message"
+        },
+        "logId": {
+          "type": "string",
+          "title": "The ID of the log entry created"
+        },
+        "logged": {
+          "type": "boolean",
+          "title": "Confirmation that the message was logged"
+        }
+      },
+      "title": "EchoResponse contains the echoed message and log entry ID"
     }
   }
 }

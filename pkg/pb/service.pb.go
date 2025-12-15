@@ -27,28 +27,33 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type CreateOrUpdateGuildProgressRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	GuildProgress *GuildProgress         `protobuf:"bytes,2,opt,name=guild_progress,json=guildProgress,proto3" json:"guild_progress,omitempty"`
+// EchoRequest contains the message to echo
+type EchoRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The message to echo back
+	Message string `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	// Optional: log level (debug, info, warn, error)
+	Level string `protobuf:"bytes,2,opt,name=level,proto3" json:"level,omitempty"`
+	// Optional: metadata to include in the log
+	Metadata      map[string]string `protobuf:"bytes,3,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateOrUpdateGuildProgressRequest) Reset() {
-	*x = CreateOrUpdateGuildProgressRequest{}
+func (x *EchoRequest) Reset() {
+	*x = EchoRequest{}
 	mi := &file_service_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateOrUpdateGuildProgressRequest) String() string {
+func (x *EchoRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateOrUpdateGuildProgressRequest) ProtoMessage() {}
+func (*EchoRequest) ProtoMessage() {}
 
-func (x *CreateOrUpdateGuildProgressRequest) ProtoReflect() protoreflect.Message {
+func (x *EchoRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_service_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -60,46 +65,59 @@ func (x *CreateOrUpdateGuildProgressRequest) ProtoReflect() protoreflect.Message
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateOrUpdateGuildProgressRequest.ProtoReflect.Descriptor instead.
-func (*CreateOrUpdateGuildProgressRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use EchoRequest.ProtoReflect.Descriptor instead.
+func (*EchoRequest) Descriptor() ([]byte, []int) {
 	return file_service_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *CreateOrUpdateGuildProgressRequest) GetNamespace() string {
+func (x *EchoRequest) GetMessage() string {
 	if x != nil {
-		return x.Namespace
+		return x.Message
 	}
 	return ""
 }
 
-func (x *CreateOrUpdateGuildProgressRequest) GetGuildProgress() *GuildProgress {
+func (x *EchoRequest) GetLevel() string {
 	if x != nil {
-		return x.GuildProgress
+		return x.Level
+	}
+	return ""
+}
+
+func (x *EchoRequest) GetMetadata() map[string]string {
+	if x != nil {
+		return x.Metadata
 	}
 	return nil
 }
 
-type CreateOrUpdateGuildProgressResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GuildProgress *GuildProgress         `protobuf:"bytes,1,opt,name=guild_progress,json=guildProgress,proto3" json:"guild_progress,omitempty"`
+// EchoResponse contains the echoed message and log entry ID
+type EchoResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The echoed message
+	Message string `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	// The ID of the log entry created
+	LogId string `protobuf:"bytes,2,opt,name=log_id,json=logId,proto3" json:"log_id,omitempty"`
+	// Confirmation that the message was logged
+	Logged        bool `protobuf:"varint,3,opt,name=logged,proto3" json:"logged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateOrUpdateGuildProgressResponse) Reset() {
-	*x = CreateOrUpdateGuildProgressResponse{}
+func (x *EchoResponse) Reset() {
+	*x = EchoResponse{}
 	mi := &file_service_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateOrUpdateGuildProgressResponse) String() string {
+func (x *EchoResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateOrUpdateGuildProgressResponse) ProtoMessage() {}
+func (*EchoResponse) ProtoMessage() {}
 
-func (x *CreateOrUpdateGuildProgressResponse) ProtoReflect() protoreflect.Message {
+func (x *EchoResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_service_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -111,210 +129,51 @@ func (x *CreateOrUpdateGuildProgressResponse) ProtoReflect() protoreflect.Messag
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateOrUpdateGuildProgressResponse.ProtoReflect.Descriptor instead.
-func (*CreateOrUpdateGuildProgressResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use EchoResponse.ProtoReflect.Descriptor instead.
+func (*EchoResponse) Descriptor() ([]byte, []int) {
 	return file_service_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *CreateOrUpdateGuildProgressResponse) GetGuildProgress() *GuildProgress {
+func (x *EchoResponse) GetMessage() string {
 	if x != nil {
-		return x.GuildProgress
-	}
-	return nil
-}
-
-type GetGuildProgressRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	GuildId       string                 `protobuf:"bytes,2,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetGuildProgressRequest) Reset() {
-	*x = GetGuildProgressRequest{}
-	mi := &file_service_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetGuildProgressRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetGuildProgressRequest) ProtoMessage() {}
-
-func (x *GetGuildProgressRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetGuildProgressRequest.ProtoReflect.Descriptor instead.
-func (*GetGuildProgressRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *GetGuildProgressRequest) GetNamespace() string {
-	if x != nil {
-		return x.Namespace
+		return x.Message
 	}
 	return ""
 }
 
-func (x *GetGuildProgressRequest) GetGuildId() string {
+func (x *EchoResponse) GetLogId() string {
 	if x != nil {
-		return x.GuildId
+		return x.LogId
 	}
 	return ""
 }
 
-type GetGuildProgressResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GuildProgress *GuildProgress         `protobuf:"bytes,1,opt,name=guild_progress,json=guildProgress,proto3" json:"guild_progress,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetGuildProgressResponse) Reset() {
-	*x = GetGuildProgressResponse{}
-	mi := &file_service_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetGuildProgressResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetGuildProgressResponse) ProtoMessage() {}
-
-func (x *GetGuildProgressResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[3]
+func (x *EchoResponse) GetLogged() bool {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.Logged
 	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetGuildProgressResponse.ProtoReflect.Descriptor instead.
-func (*GetGuildProgressResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *GetGuildProgressResponse) GetGuildProgress() *GuildProgress {
-	if x != nil {
-		return x.GuildProgress
-	}
-	return nil
-}
-
-type GuildProgress struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	Namespace     string                 `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	Objectives    map[string]int32       `protobuf:"bytes,3,rep,name=objectives,proto3" json:"objectives,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GuildProgress) Reset() {
-	*x = GuildProgress{}
-	mi := &file_service_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GuildProgress) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GuildProgress) ProtoMessage() {}
-
-func (x *GuildProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GuildProgress.ProtoReflect.Descriptor instead.
-func (*GuildProgress) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *GuildProgress) GetGuildId() string {
-	if x != nil {
-		return x.GuildId
-	}
-	return ""
-}
-
-func (x *GuildProgress) GetNamespace() string {
-	if x != nil {
-		return x.Namespace
-	}
-	return ""
-}
-
-func (x *GuildProgress) GetObjectives() map[string]int32 {
-	if x != nil {
-		return x.Objectives
-	}
-	return nil
+	return false
 }
 
 var File_service_proto protoreflect.FileDescriptor
 
 const file_service_proto_rawDesc = "" +
 	"\n" +
-	"\rservice.proto\x12\aservice\x1a\x1cgoogle/api/annotations.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\x1a\x10permission.proto\"\x81\x01\n" +
-	"\"CreateOrUpdateGuildProgressRequest\x12\x1c\n" +
-	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12=\n" +
-	"\x0eguild_progress\x18\x02 \x01(\v2\x16.service.GuildProgressR\rguildProgress\"d\n" +
-	"#CreateOrUpdateGuildProgressResponse\x12=\n" +
-	"\x0eguild_progress\x18\x01 \x01(\v2\x16.service.GuildProgressR\rguildProgress\"R\n" +
-	"\x17GetGuildProgressRequest\x12\x1c\n" +
-	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x19\n" +
-	"\bguild_id\x18\x02 \x01(\tR\aguildId\"Y\n" +
-	"\x18GetGuildProgressResponse\x12=\n" +
-	"\x0eguild_progress\x18\x01 \x01(\v2\x16.service.GuildProgressR\rguildProgress\"\xcf\x01\n" +
-	"\rGuildProgress\x12\x19\n" +
-	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x1c\n" +
-	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12F\n" +
-	"\n" +
-	"objectives\x18\x03 \x03(\v2&.service.GuildProgress.ObjectivesEntryR\n" +
-	"objectives\x1a=\n" +
-	"\x0fObjectivesEntry\x12\x10\n" +
+	"\rservice.proto\x12\aservice\x1a\x1cgoogle/api/annotations.proto\x1a.protoc-gen-openapiv2/options/annotations.proto\"\xba\x01\n" +
+	"\vEchoRequest\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\x12\x14\n" +
+	"\x05level\x18\x02 \x01(\tR\x05level\x12>\n" +
+	"\bmetadata\x18\x03 \x03(\v2\".service.EchoRequest.MetadataEntryR\bmetadata\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x012\xe7\x04\n" +
-	"\aService\x12\xd0\x02\n" +
-	"\x1bCreateOrUpdateGuildProgress\x12+.service.CreateOrUpdateGuildProgressRequest\x1a,.service.CreateOrUpdateGuildProgressResponse\"\xd5\x01\x92Ak\x12\x18Update Guild progression\x1aAUpdate Guild progression if not existed yet will create a new oneb\f\n" +
-	"\n" +
-	"\n" +
-	"\x06Bearer\x12\x00\x8a\xb5\x18,ADMIN:NAMESPACE:{namespace}:CLOUDSAVE:RECORD\x90\xb5\x18\x01\x82\xd3\xe4\x93\x02-:\x01*\"(/v1/admin/namespace/{namespace}/progress\x12\x88\x02\n" +
-	"\x10GetGuildProgress\x12 .service.GetGuildProgressRequest\x1a!.service.GetGuildProgressResponse\"\xae\x01\x92A<\x12\x15Get guild progression\x1a\x15Get guild progressionb\f\n" +
-	"\n" +
-	"\n" +
-	"\x06Bearer\x12\x00\x8a\xb5\x18,ADMIN:NAMESPACE:{namespace}:CLOUDSAVE:RECORD\x90\xb5\x18\x02\x82\xd3\xe4\x93\x025\x123/v1/admin/namespace/{namespace}/progress/{guild_id}B\xb6\x01\x92A?\x12\x12\n" +
-	"\vService API2\x031.0\"\b/serviceZ\x1f\n" +
-	"\x1d\n" +
-	"\x06Bearer\x12\x13\b\x02\x1a\rAuthorization \x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"W\n" +
+	"\fEchoResponse\x12\x18\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\x12\x15\n" +
+	"\x06log_id\x18\x02 \x01(\tR\x05logId\x12\x16\n" +
+	"\x06logged\x18\x03 \x01(\bR\x06logged2\xa3\x01\n" +
+	"\aService\x12\x97\x01\n" +
+	"\x04Echo\x12\x14.service.EchoRequest\x1a\x15.service.EchoResponse\"b\x92AL\x12\fEcho message\x1a<Echoes the message back and logs it to the rotating log file\x82\xd3\xe4\x93\x02\r:\x01*\"\b/v1/echoB\xd8\x01\x92Aa\x12U\n" +
+	"\x10Demo Service API\x12<Simple demo service that logs requests to rotating log files2\x031.0\"\b/service\n" +
 	"%net.accelbyte.extend.serviceextensionP\x01Z%accelbyte.net/extend/serviceextension\xaa\x02!AccelByte.Extend.ServiceExtensionb\x06proto3"
 
 var (
@@ -329,29 +188,21 @@ func file_service_proto_rawDescGZIP() []byte {
 	return file_service_proto_rawDescData
 }
 
-var file_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_service_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_service_proto_goTypes = []any{
-	(*CreateOrUpdateGuildProgressRequest)(nil),  // 0: service.CreateOrUpdateGuildProgressRequest
-	(*CreateOrUpdateGuildProgressResponse)(nil), // 1: service.CreateOrUpdateGuildProgressResponse
-	(*GetGuildProgressRequest)(nil),             // 2: service.GetGuildProgressRequest
-	(*GetGuildProgressResponse)(nil),            // 3: service.GetGuildProgressResponse
-	(*GuildProgress)(nil),                       // 4: service.GuildProgress
-	nil,                                         // 5: service.GuildProgress.ObjectivesEntry
+	(*EchoRequest)(nil),  // 0: service.EchoRequest
+	(*EchoResponse)(nil), // 1: service.EchoResponse
+	nil,                  // 2: service.EchoRequest.MetadataEntry
 }
 var file_service_proto_depIdxs = []int32{
-	4, // 0: service.CreateOrUpdateGuildProgressRequest.guild_progress:type_name -> service.GuildProgress
-	4, // 1: service.CreateOrUpdateGuildProgressResponse.guild_progress:type_name -> service.GuildProgress
-	4, // 2: service.GetGuildProgressResponse.guild_progress:type_name -> service.GuildProgress
-	5, // 3: service.GuildProgress.objectives:type_name -> service.GuildProgress.ObjectivesEntry
-	0, // 4: service.Service.CreateOrUpdateGuildProgress:input_type -> service.CreateOrUpdateGuildProgressRequest
-	2, // 5: service.Service.GetGuildProgress:input_type -> service.GetGuildProgressRequest
-	1, // 6: service.Service.CreateOrUpdateGuildProgress:output_type -> service.CreateOrUpdateGuildProgressResponse
-	3, // 7: service.Service.GetGuildProgress:output_type -> service.GetGuildProgressResponse
-	6, // [6:8] is the sub-list for method output_type
-	4, // [4:6] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	2, // 0: service.EchoRequest.metadata:type_name -> service.EchoRequest.MetadataEntry
+	0, // 1: service.Service.Echo:input_type -> service.EchoRequest
+	1, // 2: service.Service.Echo:output_type -> service.EchoResponse
+	2, // [2:3] is the sub-list for method output_type
+	1, // [1:2] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_service_proto_init() }
@@ -359,14 +210,13 @@ func file_service_proto_init() {
 	if File_service_proto != nil {
 		return
 	}
-	file_permission_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_service_proto_rawDesc), len(file_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

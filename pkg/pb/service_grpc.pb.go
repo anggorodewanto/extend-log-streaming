@@ -23,16 +23,17 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Service_CreateOrUpdateGuildProgress_FullMethodName = "/service.Service/CreateOrUpdateGuildProgress"
-	Service_GetGuildProgress_FullMethodName            = "/service.Service/GetGuildProgress"
+	Service_Echo_FullMethodName = "/service.Service/Echo"
 )
 
 // ServiceClient is the client API for Service service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// DemoService demonstrates a simple request-response with logging
 type ServiceClient interface {
-	CreateOrUpdateGuildProgress(ctx context.Context, in *CreateOrUpdateGuildProgressRequest, opts ...grpc.CallOption) (*CreateOrUpdateGuildProgressResponse, error)
-	GetGuildProgress(ctx context.Context, in *GetGuildProgressRequest, opts ...grpc.CallOption) (*GetGuildProgressResponse, error)
+	// Echo returns the message back and logs it
+	Echo(ctx context.Context, in *EchoRequest, opts ...grpc.CallOption) (*EchoResponse, error)
 }
 
 type serviceClient struct {
@@ -43,20 +44,10 @@ func NewServiceClient(cc grpc.ClientConnInterface) ServiceClient {
 	return &serviceClient{cc}
 }
 
-func (c *serviceClient) CreateOrUpdateGuildProgress(ctx context.Context, in *CreateOrUpdateGuildProgressRequest, opts ...grpc.CallOption) (*CreateOrUpdateGuildProgressResponse, error) {
+func (c *serviceClient) Echo(ctx context.Context, in *EchoRequest, opts ...grpc.CallOption) (*EchoResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateOrUpdateGuildProgressResponse)
-	err := c.cc.Invoke(ctx, Service_CreateOrUpdateGuildProgress_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *serviceClient) GetGuildProgress(ctx context.Context, in *GetGuildProgressRequest, opts ...grpc.CallOption) (*GetGuildProgressResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetGuildProgressResponse)
-	err := c.cc.Invoke(ctx, Service_GetGuildProgress_FullMethodName, in, out, cOpts...)
+	out := new(EchoResponse)
+	err := c.cc.Invoke(ctx, Service_Echo_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -66,9 +57,11 @@ func (c *serviceClient) GetGuildProgress(ctx context.Context, in *GetGuildProgre
 // ServiceServer is the server API for Service service.
 // All implementations should embed UnimplementedServiceServer
 // for forward compatibility.
+//
+// DemoService demonstrates a simple request-response with logging
 type ServiceServer interface {
-	CreateOrUpdateGuildProgress(context.Context, *CreateOrUpdateGuildProgressRequest) (*CreateOrUpdateGuildProgressResponse, error)
-	GetGuildProgress(context.Context, *GetGuildProgressRequest) (*GetGuildProgressResponse, error)
+	// Echo returns the message back and logs it
+	Echo(context.Context, *EchoRequest) (*EchoResponse, error)
 }
 
 // UnimplementedServiceServer should be embedded to have
@@ -78,11 +71,8 @@ type ServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedServiceServer struct{}
 
-func (UnimplementedServiceServer) CreateOrUpdateGuildProgress(context.Context, *CreateOrUpdateGuildProgressRequest) (*CreateOrUpdateGuildProgressResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateOrUpdateGuildProgress not implemented")
-}
-func (UnimplementedServiceServer) GetGuildProgress(context.Context, *GetGuildProgressRequest) (*GetGuildProgressResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetGuildProgress not implemented")
+func (UnimplementedServiceServer) Echo(context.Context, *EchoRequest) (*EchoResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Echo not implemented")
 }
 func (UnimplementedServiceServer) testEmbeddedByValue() {}
 
@@ -104,38 +94,20 @@ func RegisterServiceServer(s grpc.ServiceRegistrar, srv ServiceServer) {
 	s.RegisterService(&Service_ServiceDesc, srv)
 }
 
-func _Service_CreateOrUpdateGuildProgress_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateOrUpdateGuildProgressRequest)
+func _Service_Echo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EchoRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ServiceServer).CreateOrUpdateGuildProgress(ctx, in)
+		return srv.(ServiceServer).Echo(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Service_CreateOrUpdateGuildProgress_FullMethodName,
+		FullMethod: Service_Echo_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ServiceServer).CreateOrUpdateGuildProgress(ctx, req.(*CreateOrUpdateGuildProgressRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Service_GetGuildProgress_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetGuildProgressRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ServiceServer).GetGuildProgress(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Service_GetGuildProgress_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ServiceServer).GetGuildProgress(ctx, req.(*GetGuildProgressRequest))
+		return srv.(ServiceServer).Echo(ctx, req.(*EchoRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -148,12 +120,8 @@ var Service_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*ServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "CreateOrUpdateGuildProgress",
-			Handler:    _Service_CreateOrUpdateGuildProgress_Handler,
-		},
-		{
-			MethodName: "GetGuildProgress",
-			Handler:    _Service_GetGuildProgress_Handler,
+			MethodName: "Echo",
+			Handler:    _Service_Echo_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

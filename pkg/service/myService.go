@@ -6,67 +6,67 @@ package service
 
 import (
 	"context"
-	pb "extend-log-streaming/pkg/pb"
-	"extend-log-streaming/pkg/storage"
-	"fmt"
+	"strings"
 
-	"github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/repository"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	pb "extend-log-streaming/pkg/pb"
+	"extend-log-streaming/pkg/logwriter"
+
+	"github.com/sirupsen/logrus"
 )
 
 type MyServiceServerImpl struct {
 	pb.UnimplementedServiceServer
-	tokenRepo   repository.TokenRepository
-	configRepo  repository.ConfigRepository
-	refreshRepo repository.RefreshTokenRepository
-	storage     storage.Storage
+	logWriter *logwriter.LogWriter
+	logger    *logrus.Logger
 }
 
-func NewMyServiceServer(
-	tokenRepo repository.TokenRepository,
-	configRepo repository.ConfigRepository,
-	refreshRepo repository.RefreshTokenRepository,
-	storage storage.Storage,
-) *MyServiceServerImpl {
+func NewMyServiceServer(logWriter *logwriter.LogWriter, logger *logrus.Logger) *MyServiceServerImpl {
 	return &MyServiceServerImpl{
-		tokenRepo:   tokenRepo,
-		configRepo:  configRepo,
-		refreshRepo: refreshRepo,
-		storage:     storage,
+		logWriter: logWriter,
+		logger:    logger,
 	}
 }
 
-func (g MyServiceServerImpl) CreateOrUpdateGuildProgress(
-	ctx context.Context, req *pb.CreateOrUpdateGuildProgressRequest,
-) (*pb.CreateOrUpdateGuildProgressResponse, error) {
-	// Create or update guild progress in CloudSave
-	// This assumes we're storing guild progress as a JSON object
-	namespace := req.Namespace
-	guildProgressKey := fmt.Sprintf("guildProgress_%s", req.GuildProgress.GuildId)
-	guildProgressValue := req.GuildProgress
-	guildProgress, err := g.storage.SaveGuildProgress(ctx, namespace, guildProgressKey, guildProgressValue)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "Error updating guild progress: %v", err)
+func (s *MyServiceServerImpl) Echo(ctx context.Context, req *pb.EchoRequest) (*pb.EchoResponse, error) {
+	s.logger.Infof("Echo: Received message: %s", req.Message)
+
+	// Determine log level from request
+	level := logwriter.LogLevelInfo
+	switch strings.ToLower(req.Level) {
+	case "debug":
+		level = logwriter.LogLevelDebug
+	case "info":
+		level = logwriter.LogLevelInfo
+	case "warn", "warning":
+		level = logwriter.LogLevelWarn
+	case "error":
+		level = logwriter.LogLevelError
 	}
 
-	// Return the updated guild progress
-	return &pb.CreateOrUpdateGuildProgressResponse{GuildProgress: guildProgress}, nil
-}
-
-func (g MyServiceServerImpl) GetGuildProgress(
-	ctx context.Context, req *pb.GetGuildProgressRequest,
-) (*pb.GetGuildProgressResponse, error) {
-	// Get guild progress in CloudSave
-	namespace := req.Namespace
-	guildProgressKey := fmt.Sprintf("guildProgress_%s", req.GuildId)
-
-	guildProgress, err := g.storage.GetGuildProgress(ctx, namespace, guildProgressKey)
-	if err != nil {
-		return nil, status.Errorf(codes.Internal, "Error getting guild progress: %v", err)
+	// Create log entry
+	entry := &logwriter.LogEntry{
+		Level:    level,
+		Message:  req.Message,
+		Source:   "echo-service",
+		Metadata: req.Metadata,
 	}
 
-	return &pb.GetGuildProgressResponse{
-		GuildProgress: guildProgress,
+	// Write to rotating log file
+	err := s.logWriter.Write(entry)
+	if err != nil {
+		s.logger.Errorf("Echo: Failed to write log: %v", err)
+		return &pb.EchoResponse{
+			Message: req.Message,
+			LogId:   "",
+			Logged:  false,
+		}, nil
+	}
+
+	s.logger.Infof("Echo: Logged message with ID: %s", entry.ID)
+
+	return &pb.EchoResponse{
+		Message: req.Message,
+		LogId:   entry.ID,
+		Logged:  true,
 	}, nil
 }

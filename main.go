@@ -8,9 +8,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"extend-log-streaming/pkg/common"
 	"extend-log-streaming/pkg/logwriter"
 	"extend-log-streaming/pkg/service"
-	"extend-log-streaming/pkg/storage"
 	"fmt"
 	"log"
 	"net"
@@ -18,20 +18,10 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"time"
 
 	"github.com/go-openapi/loads"
-
-	"github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/service/cloudsave"
-
-	"extend-log-streaming/pkg/common"
-
-	"github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/repository"
-
-	"github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/factory"
-	"github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/service/iam"
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/logging"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -48,7 +38,6 @@ import (
 
 	pb "extend-log-streaming/pkg/pb"
 
-	sdkAuth "github.com/AccelByte/accelbyte-go-sdk/services-api/pkg/utils/auth"
 	prometheusGrpc "github.com/grpc-ecosystem/go-grpc-prometheus"
 	prometheusCollectors "github.com/prometheus/client_golang/prometheus/collectors"
 )
@@ -61,9 +50,9 @@ const (
 )
 
 var (
-	serviceName = common.GetEnv("OTEL_SERVICE_NAME", "ExtendCustomServiceGo")
+	serviceName = common.GetEnv("OTEL_SERVICE_NAME", "ExtendLogStreamingService")
 	logLevelStr = common.GetEnv("LOG_LEVEL", logrus.InfoLevel.String())
-	basePath	= common.GetBasePath()
+	basePath    = common.GetBasePath()
 )
 
 func main() {
@@ -101,60 +90,12 @@ func main() {
 		logging.StreamServerInterceptor(common.InterceptorLogger(logrusLogger), loggingOptions...),
 	}
 
-	// Preparing the IAM authorization
-	var tokenRepo repository.TokenRepository = sdkAuth.DefaultTokenRepositoryImpl()
-	var configRepo repository.ConfigRepository = sdkAuth.DefaultConfigRepositoryImpl()
-	var refreshRepo repository.RefreshTokenRepository = &sdkAuth.RefreshTokenImpl{RefreshRate: 0.8, AutoRefresh: true}
-
-	oauthService := iam.OAuth20Service{
-		Client:                 factory.NewIamClient(configRepo),
-		TokenRepository:        tokenRepo,
-		RefreshTokenRepository: refreshRepo,
-		ConfigRepository:       configRepo,
-	}
-
-	if strings.ToLower(common.GetEnv("PLUGIN_GRPC_SERVER_AUTH_ENABLED", "true")) == "true" {
-		refreshInterval := common.GetEnvInt("REFRESH_INTERVAL", 600)
-		common.Validator = common.NewTokenValidator(oauthService, time.Duration(refreshInterval)*time.Second, true)
-		err := common.Validator.Initialize(ctx)
-		if err != nil {
-			logrus.Infof(err.Error())
-		}
-
-		unaryServerInterceptor := common.NewUnaryAuthServerIntercept()
-		serverServerInterceptor := common.NewStreamAuthServerIntercept()
-
-		unaryServerInterceptors = append(unaryServerInterceptors, unaryServerInterceptor)
-		streamServerInterceptors = append(streamServerInterceptors, serverServerInterceptor)
-		logrus.Infof("added auth interceptors")
-	}
-
 	// Create gRPC Server
 	s := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.ChainUnaryInterceptor(unaryServerInterceptors...),
 		grpc.ChainStreamInterceptor(streamServerInterceptors...),
 	)
-
-	// Configure IAM authorization
-	clientId := configRepo.GetClientId()
-	clientSecret := configRepo.GetClientSecret()
-	err = oauthService.LoginClient(&clientId, &clientSecret)
-	if err != nil {
-		logrus.Fatalf("Error unable to login using clientId and clientSecret: %v", err)
-	}
-
-	// Initialize the AccelByte CloudSave service
-	adminGameRecordService := cloudsave.AdminGameRecordService{
-		Client:          factory.NewCloudsaveClient(configRepo),
-		TokenRepository: tokenRepo,
-	}
-
-	cloudSaveStorage := storage.NewCloudSaveStorage(&adminGameRecordService)
-
-	// Register Guild Service
-	myServiceServer := service.NewMyServiceServer(tokenRepo, configRepo, refreshRepo, cloudSaveStorage)
-	pb.RegisterServiceServer(s, myServiceServer)
 
 	// Initialize Log Writer for log streaming
 	logWriterConfig := &logwriter.Config{
@@ -172,6 +113,10 @@ func main() {
 
 	// Write startup log entry
 	_ = logWriter.Info("Log streaming service started", "system")
+
+	// Register Demo Service (Echo endpoint that logs messages)
+	myServiceServer := service.NewMyServiceServer(logWriter, logrusLogger)
+	pb.RegisterServiceServer(s, myServiceServer)
 
 	// Register Log Streaming Service
 	logStreamingService := service.NewLogStreamingService(logWriter, logrusLogger)
@@ -238,7 +183,7 @@ func main() {
 		),
 	)
 
-	// Start gRPC Server	
+	// Start gRPC Server
 	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", grpcServerPort))
 	if err != nil {
 		logrus.Fatalf("Failed to listen to tcp:%d: %v", grpcServerPort, err)

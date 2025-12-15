@@ -13,88 +13,49 @@ package service;
 
 import "google/api/annotations.proto";
 import "protoc-gen-openapiv2/options/annotations.proto";
-import "permission.proto";
 
+// DemoService demonstrates a simple request-response with logging
 service Service {
 
-  rpc CreateOrUpdateGuildProgress (CreateOrUpdateGuildProgressRequest) returns (CreateOrUpdateGuildProgressResponse) {
-    option (permission.action) = CREATE;
-    option (permission.resource) = "ADMIN:NAMESPACE:{namespace}:CLOUDSAVE:RECORD";
+  // Echo returns the message back and logs it
+  rpc Echo (EchoRequest) returns (EchoResponse) {
     option (google.api.http) = {
-      post: "/v1/admin/namespace/{namespace}/progress"
+      post: "/v1/echo"
       body: "*"
     };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
-      summary: "Update Guild progression"
-      description: "Update Guild progression if not existed yet will create a new one"
-      security: {
-        security_requirement: {
-          key: "Bearer"
-          value: {}
-        }
-      }
-    };
-  }
-
-  rpc GetGuildProgress (GetGuildProgressRequest) returns (GetGuildProgressResponse) {
-    option (permission.action) = READ;
-    option (permission.resource) = "ADMIN:NAMESPACE:{namespace}:CLOUDSAVE:RECORD";
-    option (google.api.http) = {
-      get: "/v1/admin/namespace/{namespace}/progress/{guild_id}"
-    };
-    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
-      summary: "Get guild progression"
-      description: "Get guild progression"
-      security: {
-        security_requirement: {
-          key: "Bearer"
-          value: {}
-        }
-      }
+      summary: "Echo message"
+      description: "Echoes the message back and logs it to the rotating log file"
     };
   }
 }
 
-message CreateOrUpdateGuildProgressRequest {
-  string namespace = 1;
-  GuildProgress guild_progress = 2;
+// EchoRequest contains the message to echo
+message EchoRequest {
+  // The message to echo back
+  string message = 1;
+  // Optional: log level (debug, info, warn, error)
+  string level = 2;
+  // Optional: metadata to include in the log
+  map<string, string> metadata = 3;
 }
 
-message CreateOrUpdateGuildProgressResponse {
-  GuildProgress guild_progress = 1;
-}
-
-message GetGuildProgressRequest {
-  string namespace = 1;
-  string guild_id = 2;
-}
-
-message GetGuildProgressResponse {
-  GuildProgress guild_progress = 1;
-}
-
-message GuildProgress {
-  string guild_id = 1;
-  string namespace = 2;
-  map<string, int32> objectives = 3;
+// EchoResponse contains the echoed message and log entry ID
+message EchoResponse {
+  // The echoed message
+  string message = 1;
+  // The ID of the log entry created
+  string log_id = 2;
+  // Confirmation that the message was logged
+  bool logged = 3;
 }
 
 // OpenAPI options for the entire API.
 option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
   info: {
-    title: "Service API";
+    title: "Demo Service API";
     version: "1.0";
+    description: "Simple demo service that logs requests to rotating log files";
   };
   base_path: "/service";
-
-  security_definitions: {
-    security: {
-      key: "Bearer";
-      value: {
-        type: TYPE_API_KEY;
-        in: IN_HEADER;
-        name: "Authorization";
-      }
-    }
-  };
 };
