@@ -115,10 +115,16 @@ ARG TARGETARCH
 WORKDIR /app
 RUN mkdir -p gateway/apidocs
 
+# Create log directory for rotated log files
+RUN mkdir -p /var/log/app
+
 # Copy api docs and build
 COPY --from=proto-builder /build/gateway/apidocs gateway/apidocs
 COPY --from=builder /output/$TARGETOS/$TARGETARCH/service service
 COPY third_party third_party
+
+# Volume for persistent log storage (optional - can be mounted externally)
+VOLUME ["/var/log/app"]
 
 # Plugin Arch gRPC Server Port
 EXPOSE 6565

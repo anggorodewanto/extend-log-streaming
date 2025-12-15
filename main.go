@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"extend-log-streaming/pkg/logwriter"
 	"extend-log-streaming/pkg/service"
 	"extend-log-streaming/pkg/storage"
 	"fmt"
@@ -154,6 +155,27 @@ func main() {
 	// Register Guild Service
 	myServiceServer := service.NewMyServiceServer(tokenRepo, configRepo, refreshRepo, cloudSaveStorage)
 	pb.RegisterServiceServer(s, myServiceServer)
+
+	// Initialize Log Writer for log streaming
+	logWriterConfig := &logwriter.Config{
+		LogPath:    common.GetEnv("LOG_FILE_PATH", "/var/log/app/app.log"),
+		MaxSizeMB:  common.GetEnvInt("LOG_MAX_SIZE_MB", 10),
+		MaxBackups: common.GetEnvInt("LOG_MAX_BACKUPS", 5),
+		MaxAgeDays: common.GetEnvInt("LOG_MAX_AGE_DAYS", 7),
+		Compress:   true,
+	}
+	logWriter, err := logwriter.New(logWriterConfig)
+	if err != nil {
+		logrus.Fatalf("Failed to create log writer: %v", err)
+	}
+	defer logWriter.Close()
+
+	// Write startup log entry
+	_ = logWriter.Info("Log streaming service started", "system")
+
+	// Register Log Streaming Service
+	logStreamingService := service.NewLogStreamingService(logWriter, logrusLogger)
+	pb.RegisterLogStreamingServiceServer(s, logStreamingService)
 
 	// Enable gRPC Reflection
 	reflection.Register(s)

@@ -1,0 +1,349 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Log Streaming API",
+    "description": "API for streaming and polling application logs from the Extend App container",
+    "version": "1.0"
+  },
+  "tags": [
+    {
+      "name": "LogStreamingService"
+    }
+  ],
+  "basePath": "/logstreaming",
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/logs": {
+      "get": {
+        "summary": "Get logs with pagination",
+        "description": "Retrieves log entries with optional filtering and pagination for polling-based access",
+        "operationId": "LogStreamingService_GetLogs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/logstreamingGetLogsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "minLevel",
+            "description": "Optional: minimum log level to retrieve",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "LOG_LEVEL_UNSPECIFIED",
+              "LOG_LEVEL_DEBUG",
+              "LOG_LEVEL_INFO",
+              "LOG_LEVEL_WARN",
+              "LOG_LEVEL_ERROR"
+            ],
+            "default": "LOG_LEVEL_UNSPECIFIED"
+          },
+          {
+            "name": "sourceFilter",
+            "description": "Optional: filter logs by source",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "startTime",
+            "description": "Optional: start time for log retrieval",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "endTime",
+            "description": "Optional: end time for log retrieval",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "limit",
+            "description": "Maximum number of entries to return (default: 100, max: 1000)",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "cursor",
+            "description": "Cursor for pagination - use the cursor from previous response to get next page",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "search",
+            "description": "Optional: search term to filter log messages",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "LogStreamingService"
+        ]
+      }
+    },
+    "/v1/logs/sample": {
+      "post": {
+        "summary": "Write a sample log entry",
+        "description": "Writes a sample log entry for testing the log streaming functionality",
+        "operationId": "LogStreamingService_WriteSampleLog",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/logstreamingWriteSampleLogResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/logstreamingWriteSampleLogRequest"
+            }
+          }
+        ],
+        "tags": [
+          "LogStreamingService"
+        ]
+      }
+    },
+    "/v1/logs/stream": {
+      "get": {
+        "summary": "Stream logs in real-time",
+        "description": "Opens a server-side stream that continuously sends new log entries as they are written (tail -f style)",
+        "operationId": "LogStreamingService_StreamLogs",
+        "responses": {
+          "200": {
+            "description": "A successful response.(streaming responses)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "$ref": "#/definitions/logstreamingLogEntry"
+                },
+                "error": {
+                  "$ref": "#/definitions/rpcStatus"
+                }
+              },
+              "title": "Stream result of logstreamingLogEntry"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "minLevel",
+            "description": "Optional: minimum log level to stream (default: all levels)",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "LOG_LEVEL_UNSPECIFIED",
+              "LOG_LEVEL_DEBUG",
+              "LOG_LEVEL_INFO",
+              "LOG_LEVEL_WARN",
+              "LOG_LEVEL_ERROR"
+            ],
+            "default": "LOG_LEVEL_UNSPECIFIED"
+          },
+          {
+            "name": "sourceFilter",
+            "description": "Optional: filter logs by source",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "historySeconds",
+            "description": "Optional: include historical logs from this many seconds ago before streaming new ones",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "LogStreamingService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "logstreamingGetLogsResponse": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/logstreamingLogEntry"
+          },
+          "title": "The log entries"
+        },
+        "nextCursor": {
+          "type": "string",
+          "title": "Cursor for next page (empty if no more results)"
+        },
+        "totalCount": {
+          "type": "string",
+          "format": "int64",
+          "title": "Total number of matching entries (if available)"
+        },
+        "hasMore": {
+          "type": "boolean",
+          "title": "Whether there are more results"
+        }
+      },
+      "title": "GetLogsResponse contains the retrieved log entries"
+    },
+    "logstreamingLogEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Unique identifier for the log entry"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Timestamp when the log was created"
+        },
+        "level": {
+          "$ref": "#/definitions/logstreamingLogLevel",
+          "title": "Log level/severity"
+        },
+        "message": {
+          "type": "string",
+          "title": "The log message content"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Optional structured metadata"
+        },
+        "source": {
+          "type": "string",
+          "title": "Source of the log (e.g., service name, component)"
+        }
+      },
+      "title": "LogEntry represents a single log entry"
+    },
+    "logstreamingLogLevel": {
+      "type": "string",
+      "enum": [
+        "LOG_LEVEL_UNSPECIFIED",
+        "LOG_LEVEL_DEBUG",
+        "LOG_LEVEL_INFO",
+        "LOG_LEVEL_WARN",
+        "LOG_LEVEL_ERROR"
+      ],
+      "default": "LOG_LEVEL_UNSPECIFIED",
+      "title": "LogLevel represents the severity level of a log entry"
+    },
+    "logstreamingWriteSampleLogRequest": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "$ref": "#/definitions/logstreamingLogLevel",
+          "title": "Log level for the sample entry"
+        },
+        "message": {
+          "type": "string",
+          "title": "Message content"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Optional metadata"
+        },
+        "source": {
+          "type": "string",
+          "title": "Optional source identifier"
+        }
+      },
+      "title": "WriteSampleLogRequest contains the sample log to write"
+    },
+    "logstreamingWriteSampleLogResponse": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "$ref": "#/definitions/logstreamingLogEntry",
+          "title": "The created log entry"
+        },
+        "success": {
+          "type": "boolean",
+          "title": "Success status"
+        }
+      },
+      "title": "WriteSampleLogResponse confirms the log was written"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

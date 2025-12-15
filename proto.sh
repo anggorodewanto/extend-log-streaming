@@ -31,10 +31,16 @@ protoc \
   --grpc-gateway_opt=paths=source_relative \
   $(find_all_proto_files)
 
-# Step 2: Generate OpenAPI/Swagger ONLY for service.proto (the one with HTTP endpoints)
+# Step 2: Generate OpenAPI/Swagger for proto files with HTTP endpoints
 protoc \
   -I "${PROTO_DIR}" \
   --openapiv2_out "${APIDOCS_DIR}" \
   --openapiv2_opt=logtostderr=true \
   "${PROTO_DIR}"/service.proto
+
+protoc \
+  -I "${PROTO_DIR}" \
+  --openapiv2_out "${APIDOCS_DIR}" \
+  --openapiv2_opt=logtostderr=true \
+  "${PROTO_DIR}"/logstreaming.proto
 

@@ -1,0 +1,172 @@
+// Copyright (c) 2023 AccelByte Inc. All Rights Reserved.
+// This is licensed software from AccelByte Inc, for limitations
+// and restrictions contact your company contract manager.
+
+syntax = "proto3";
+
+option csharp_namespace = "AccelByte.Extend.ServiceExtension";
+option go_package = "accelbyte.net/extend/serviceextension";
+option java_package = "net.accelbyte.extend.serviceextension";
+option java_multiple_files = true;
+
+package logstreaming;
+
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+// LogStreamingService provides gRPC endpoints for streaming and polling application logs.
+// Logs are stored in a rotating file within the container.
+service LogStreamingService {
+
+  // StreamLogs opens a server-side stream that continuously sends new log entries as they are written.
+  // This is similar to "tail -f" behavior.
+  rpc StreamLogs (StreamLogsRequest) returns (stream LogEntry) {
+    option (google.api.http) = {
+      get: "/v1/logs/stream"
+    };
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Stream logs in real-time"
+      description: "Opens a server-side stream that continuously sends new log entries as they are written (tail -f style)"
+    };
+  }
+
+  // GetLogs retrieves log entries with optional filtering and pagination.
+  // Supports polling-based log retrieval.
+  rpc GetLogs (GetLogsRequest) returns (GetLogsResponse) {
+    option (google.api.http) = {
+      get: "/v1/logs"
+    };
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Get logs with pagination"
+      description: "Retrieves log entries with optional filtering and pagination for polling-based access"
+    };
+  }
+
+  // WriteSampleLog writes a sample log entry (for testing purposes)
+  rpc WriteSampleLog (WriteSampleLogRequest) returns (WriteSampleLogResponse) {
+    option (google.api.http) = {
+      post: "/v1/logs/sample"
+      body: "*"
+    };
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Write a sample log entry"
+      description: "Writes a sample log entry for testing the log streaming functionality"
+    };
+  }
+}
+
+// LogLevel represents the severity level of a log entry
+enum LogLevel {
+  LOG_LEVEL_UNSPECIFIED = 0;
+  LOG_LEVEL_DEBUG = 1;
+  LOG_LEVEL_INFO = 2;
+  LOG_LEVEL_WARN = 3;
+  LOG_LEVEL_ERROR = 4;
+}
+
+// LogEntry represents a single log entry
+message LogEntry {
+  // Unique identifier for the log entry
+  string id = 1;
+
+  // Timestamp when the log was created
+  google.protobuf.Timestamp timestamp = 2;
+
+  // Log level/severity
+  LogLevel level = 3;
+
+  // The log message content
+  string message = 4;
+
+  // Optional structured metadata
+  map<string, string> metadata = 5;
+
+  // Source of the log (e.g., service name, component)
+  string source = 6;
+}
+
+// StreamLogsRequest contains parameters for streaming logs
+message StreamLogsRequest {
+  // Optional: minimum log level to stream (default: all levels)
+  LogLevel min_level = 1;
+
+  // Optional: filter logs by source
+  string source_filter = 2;
+
+  // Optional: include historical logs from this many seconds ago before streaming new ones
+  int32 history_seconds = 3;
+}
+
+// GetLogsRequest contains parameters for retrieving logs
+message GetLogsRequest {
+  // Optional: minimum log level to retrieve
+  LogLevel min_level = 1;
+
+  // Optional: filter logs by source
+  string source_filter = 2;
+
+  // Optional: start time for log retrieval
+  google.protobuf.Timestamp start_time = 3;
+
+  // Optional: end time for log retrieval
+  google.protobuf.Timestamp end_time = 4;
+
+  // Maximum number of entries to return (default: 100, max: 1000)
+  int32 limit = 5;
+
+  // Cursor for pagination - use the cursor from previous response to get next page
+  string cursor = 6;
+
+  // Optional: search term to filter log messages
+  string search = 7;
+}
+
+// GetLogsResponse contains the retrieved log entries
+message GetLogsResponse {
+  // The log entries
+  repeated LogEntry entries = 1;
+
+  // Cursor for next page (empty if no more results)
+  string next_cursor = 2;
+
+  // Total number of matching entries (if available)
+  int64 total_count = 3;
+
+  // Whether there are more results
+  bool has_more = 4;
+}
+
+// WriteSampleLogRequest contains the sample log to write
+message WriteSampleLogRequest {
+  // Log level for the sample entry
+  LogLevel level = 1;
+
+  // Message content
+  string message = 2;
+
+  // Optional metadata
+  map<string, string> metadata = 3;
+
+  // Optional source identifier
+  string source = 4;
+}
+
+// WriteSampleLogResponse confirms the log was written
+message WriteSampleLogResponse {
+  // The created log entry
+  LogEntry entry = 1;
+
+  // Success status
+  bool success = 2;
+}
+
+// OpenAPI options for the Log Streaming API
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  info: {
+    title: "Log Streaming API";
+    version: "1.0";
+    description: "API for streaming and polling application logs from the Extend App container";
+  };
+  base_path: "/logstreaming";
+};

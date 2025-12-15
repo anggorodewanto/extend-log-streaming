@@ -14,8 +14,15 @@ services:
       - OTEL_EXPORTER_ZIPKIN_ENDPOINT=http://host.docker.internal:9411/api/v2/spans # Zipkin
       - OTEL_SERVICE_NAME=ExtendServiceExtensionServerGo
       - BASE_PATH
+      # Log streaming configuration
+      - LOG_FILE_PATH=/var/log/app/app.log
+      - LOG_MAX_SIZE_MB=10
+      - LOG_MAX_BACKUPS=5
+      - LOG_MAX_AGE_DAYS=7
       # - GRPC_GO_LOG_VERBOSITY_LEVEL="99" # enable to debug grpc
       # - GRPC_GO_LOG_SEVERITY_LEVEL=info # enable to debug grpc
+    volumes:
+      - app-logs:/var/log/app
     extra_hosts:
       - host.docker.internal:host-gateway
     # logging:
@@ -25,3 +32,6 @@ services:
     #     mode: non-blocking
     #     max-buffer-size: 4m
     #     loki-retries: "3"
+
+volumes:
+  app-logs:
